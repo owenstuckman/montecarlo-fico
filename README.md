@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FICO Score Simulator
 
-## Getting Started
+An interactive browser-based tool for estimating your FICO score and projecting it forward using Monte Carlo simulation. All computation runs locally — no data leaves your browser.
 
-First, run the development server:
+## What it does
+
+Enter your credit profile across the five standard FICO factors:
+
+| Factor | Weight |
+|---|---|
+| Payment History | 35% |
+| Amounts Owed | 30% |
+| Credit History Length | 15% |
+| New Credit | 10% |
+| Credit Mix | 10% |
+
+The app computes an estimated score in real time and runs 1,000 simulated paths over a 12, 24, or 36-month horizon to show a range of likely score outcomes.
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) / React 19
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [shadcn/ui](https://ui.shadcn.com) components
+- [Recharts](https://recharts.org) for the simulation chart
+- TypeScript throughout
+
+## Running locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+lib/fico/
+  types.ts        # CreditProfile shape and simulation types
+  constants.ts    # Default profile values
+  scoring.ts      # FICO score computation
+  simulation.ts   # Monte Carlo engine
 
-## Learn More
+hooks/
+  useCreditProfile.ts       # Profile state (useReducer)
+  useMonteCarloSimulation.ts # Memoized simulation runner
+  useDebounce.ts            # Debounces profile changes before score recalculation
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+components/
+  score-input/   # Input sections (one per FICO factor)
+  results/       # Score display, factor breakdown, chart, insight cards
+```

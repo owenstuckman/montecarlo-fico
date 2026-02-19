@@ -11,6 +11,7 @@ import {
   ReferenceLine,
   ResponsiveContainer,
 } from "recharts"
+import { useDarkMode } from "@/hooks/useDarkMode"
 import { TIER_BOUNDARIES, SCORE_TIERS } from "@/lib/fico/constants"
 import type { SimulationPoint } from "@/lib/fico/types"
 
@@ -56,6 +57,10 @@ function transformData(data: SimulationPoint[]) {
 }
 
 export function MonteCarloChart({ data }: Props) {
+  const dark = useDarkMode()
+  const borderColor = dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)"
+  const mutedColor  = dark ? "#a1a1aa" : "#71717a"
+
   if (data.length === 0) return null
 
   const chartData = transformData(data)
@@ -64,19 +69,19 @@ export function MonteCarloChart({ data }: Props) {
     <div className="w-full">
       <ResponsiveContainer width="100%" height={320}>
         <ComposedChart data={chartData} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
+          <CartesianGrid strokeDasharray="3 3" stroke={borderColor} opacity={0.5} />
 
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+            tick={{ fontSize: 11, fill: mutedColor }}
             tickLine={false}
-            axisLine={{ stroke: "hsl(var(--border))" }}
+            axisLine={{ stroke: borderColor }}
             interval="preserveStartEnd"
           />
 
           <YAxis
             domain={[300, 850]}
-            tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+            tick={{ fontSize: 11, fill: mutedColor }}
             tickLine={false}
             axisLine={false}
             ticks={[300, 400, 500, 580, 670, 740, 800, 850]}

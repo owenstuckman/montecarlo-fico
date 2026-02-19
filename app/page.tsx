@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Header } from "@/components/Header"
 import { PaymentHistorySection } from "@/components/score-input/PaymentHistorySection"
 import { AmountsOwedSection } from "@/components/score-input/AmountsOwedSection"
 import { CreditHistorySection } from "@/components/score-input/CreditHistorySection"
@@ -14,6 +15,7 @@ import { MonteCarloChart } from "@/components/results/MonteCarloChart"
 import { ScoreInsightCards } from "@/components/results/ScoreInsightCards"
 import { useCreditProfile } from "@/hooks/useCreditProfile"
 import { useMonteCarloSimulation } from "@/hooks/useMonteCarloSimulation"
+import { useDebounce } from "@/hooks/useDebounce"
 import { computeFicoScore } from "@/lib/fico/scoring"
 import type { SimulationHorizon } from "@/lib/fico/types"
 
@@ -23,26 +25,14 @@ export default function Home() {
   const { profile, actions } = useCreditProfile()
   const [horizon, setHorizon] = useState<SimulationHorizon>(24)
 
-  const { score, factors } = computeFicoScore(profile)
-  const simulationData = useMonteCarloSimulation(profile, horizon)
+  const debouncedProfile = useDebounce(profile, 400)
+  const { score, factors } = computeFicoScore(debouncedProfile)
+  const simulationData = useMonteCarloSimulation(debouncedProfile, horizon)
   const finalPoint = simulationData[simulationData.length - 1]
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b border-border bg-card">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">FICO Score Simulator</h1>
-            <p className="text-xs text-muted-foreground">
-              Estimate your credit score and project it with Monte Carlo simulation
-            </p>
-          </div>
-          <Button variant="outline" size="sm" onClick={actions.reset}>
-            Reset to defaults
-          </Button>
-        </div>
-      </header>
+      <Header onReset={actions.reset} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Two-column layout */}
@@ -99,7 +89,7 @@ export default function Home() {
           </div>
 
           {/* Right: live score panel (sticky) */}
-          <div className="lg:sticky lg:top-8 lg:self-start">
+          <div className="lg:sticky lg:top-20 lg:self-start">
             <Card>
               <CardContent className="pt-6 space-y-6">
                 <CurrentScoreDisplay score={score} />

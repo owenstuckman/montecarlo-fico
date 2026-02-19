@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useEffect, useRef } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -26,18 +27,43 @@ function CurrencyInput({
   value: number
   onChange: (v: number) => void
 }) {
+  const [inputValue, setInputValue] = useState(String(value))
+  // Track the last value we committed so we can distinguish external resets
+  // from our own onChange updates
+  const committedRef = useRef(value)
+
+  useEffect(() => {
+    if (value !== committedRef.current) {
+      setInputValue(String(value))
+      committedRef.current = value
+    }
+  }, [value])
+
   return (
     <div className="space-y-1.5">
       <Label className="text-sm">{label}</Label>
       <div className="relative">
         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
         <Input
-          type="number"
-          min={0}
-          value={value}
+          type="text"
+          inputMode="numeric"
+          value={inputValue}
           onChange={(e) => {
-            const v = parseFloat(e.target.value)
-            if (!isNaN(v) && v >= 0) onChange(v)
+            const raw = e.target.value
+            setInputValue(raw)
+            const v = parseFloat(raw)
+            if (!isNaN(v) && v >= 0) {
+              committedRef.current = v
+              onChange(v)
+            }
+          }}
+          onBlur={() => {
+            const v = parseFloat(inputValue)
+            if (isNaN(v) || v < 0) {
+              setInputValue(String(committedRef.current))
+            } else {
+              setInputValue(String(v))
+            }
           }}
           className="pl-7"
         />
